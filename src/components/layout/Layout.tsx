@@ -1,10 +1,11 @@
-import AuthGuard from "@/components/auth/AuthGuard";
-import LayoutShell from "./LayoutShell";
+import AuthProvider from "../SessionProvider"
 
-export default async function Layout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children }: any) {
   return (
-    <AuthGuard>
-      <LayoutShell>{children}</LayoutShell>
-    </AuthGuard>
-  );
+    <html>
+      <body>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
+    </html>
+  )
 }
