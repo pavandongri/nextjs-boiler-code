@@ -1,41 +1,38 @@
-import { getToken } from "next-auth/jwt"
-import { NextResponse } from "next/server"
-
-const PUBLIC_ROUTES = ["/login", "/api/auth", "/unauthorized"]
+import { getToken } from "next-auth/jwt";
+import { NextResponse } from "next/server";
 
 export async function middleware(req: any) {
-  const { pathname } = req.nextUrl
+  const token = await getToken({ req });
+  const { pathname } = req.nextUrl;
 
-  // Skip public routes
-  if (PUBLIC_ROUTES.some(route => pathname.startsWith(route))) {
-    return NextResponse.next()
+  // Allow public routes
+  if (
+    // pathname.startsWith("/_next") ||
+    // pathname.startsWith("/favicon") ||
+    // pathname === "/robots.txt" ||
+    // pathname === "/sitemap.xml" ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/api/auth")
+  ) {
+    return NextResponse.next();
   }
 
-  const token = await getToken({ req })
-
-  // If not logged in → redirect to login
   if (!token) {
-    return NextResponse.redirect(new URL("/login", req.url))
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  const role = token.role
-
-  // Role protection
-  if (pathname.startsWith("/admin") && role !== "admin") {
-    return NextResponse.redirect(new URL("/unauthorized", req.url))
-  }
-
-  if (pathname.startsWith("/super-admin") && role !== "super_admin") {
-    return NextResponse.redirect(new URL("/unauthorized", req.url))
-  }
-
-  if (pathname.startsWith("/user") && role !== "user") {
-    return NextResponse.redirect(new URL("/unauthorized", req.url))
-  }
-
-  return NextResponse.next()
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!api/auth|_next|favicon.ico).*)"],
-}
+  matcher: [
+    /*
+     * Protect everything except:
+     * - Next.js internals (`/_next`)
+     * - common static assets
+     * - NextAuth routes
+     * - login page
+     */
+    "/((?!_next/|favicon.ico|robots.txt|sitemap.xml|api/auth|login).*)"
+  ]
+};
